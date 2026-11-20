@@ -81,7 +81,24 @@ while IFS= read -r idx; do
   budget="$(jq -r ".agents[$idx].budgetMonthlyCents" "$TEAM_FILE")"
 
   if [ -n "${IDS[$short]:-}" ]; then
-    info "  ⏭️  ${name} já existe (${IDS[$short]})."
+    info "  ⏭️  ${name} já existe (${IDS[$short]}). Aplicando PATCH de sincronização..."
+    payload="$(jq -n \
+      --arg name "$name" --arg role "$role" --arg title "$title" \
+      --arg model "$model" --arg caps "$caps" --arg cwd "$PROJECTS_DIR" \
+      --argjson reports "$reports_json" --argjson budget "$budget" \
+      '{
+        name: $name,
+        role: $role,
+        title: $title,
+        capabilities: $caps,
+        reportsTo: $reports,
+        adapterType: "opencode_local",
+        runner: "legacy",
+        adapterConfig: { model: $model, cwd: $cwd },
+        runtimeConfig: { heartbeat: { enabled: false, intervalSec: 3600 } },
+        budgetMonthlyCents: $budget
+      }')"
+    api PATCH "/api/companies/${COMPANY_ID}/agents/${IDS[$short]}" "$payload" >/dev/null || true
     continue
   fi
 
