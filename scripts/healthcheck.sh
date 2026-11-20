@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verificação de saúde da Maiconsoft Factory.
+# Verificação de saúde da Dev Factory.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$HERE/install/lib/common.sh"
@@ -10,9 +10,9 @@ check() {
   if "$@" >/dev/null 2>&1; then ok "$label"; else warn "$label"; FAILS=$((FAILS+1)); fi
 }
 
-section "🩺 Healthcheck — Maiconsoft Factory"
+section "🩺 Healthcheck — Dev Factory"
 
-check "Usuário maiconsoft existe"          id -u "$FACTORY_USER"
+check "Usuário dev-factory existe"          id -u "$FACTORY_USER"
 check "Grupo sudo"                          bash -c "id -nG '$FACTORY_USER' | tr ' ' '\n' | grep -qx sudo"
 check "Grupo docker"                        bash -c "id -nG '$FACTORY_USER' | tr ' ' '\n' | grep -qx docker"
 check "Diretório factory existe"            test -d "$FACTORY_DIR"

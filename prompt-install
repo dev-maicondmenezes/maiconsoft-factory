@@ -1,0 +1,1 @@
+usando a mesma ui que e usada para selecionar os repos que serao clonados para oferecer um wizard guiado de instalaçao e configuraçao dos recursos o wizard deve antes fazer uma analise dos recursos do hardware onde sera instalado e classificar em uma de duas categorias 'workstation' e 'server' ja indicando qual o melhor conjunto de ferramentas para cada um.

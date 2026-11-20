@@ -1,7 +1,7 @@
-# Documentação legível da equipe Maiconsoft Factory.
+# Documentação legível da equipe Dev Factory.
 # Fonte machine-readable usada pelo bootstrap: config/paperclip/team.json
 company:
-  name: Maiconsoft Factory
+  name: Dev Factory
   description: Software house autônoma com engenharia, produto, design, infra, qualidade, segurança e crescimento.
   budgetMonthlyCents: 150000
 

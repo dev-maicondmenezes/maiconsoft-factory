@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-# Maiconsoft Factory — orquestrador da instalação
+# Dev Factory — orquestrador da instalação
 # Executado por install.sh a partir do repositório clonado.
 # ============================================================
 set -Eeuo pipefail
@@ -16,13 +16,12 @@ print_full_banner() {
 
 STEPS=(
   "01-base.sh|Base APT, git e dependências"
-  "02-user.sh|Usuário maiconsoft, diretórios e PATH global"
+  "02-user.sh|Usuário dev-factory, diretórios e PATH global"
   "03-tools.sh|Ferramentas system-wide (IDEs, CLI, Docker)"
   "04-desktop.sh|Atalhos agrupados no menu do Debian"
   "05-repo.sh|Repositório, .env e configurações"
   "06-stack.sh|Stack Docker (perfil core) e modelos Ollama"
   "07-paperclip.sh|Empresa e equipe de 9 agentes no Paperclip"
-  "08-wallpaper.sh|Wallpapers e fundo escuro do usuário maiconsoft"
 )
 
 main() {

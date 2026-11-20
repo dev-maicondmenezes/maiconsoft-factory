@@ -1,12 +1,12 @@
 <div align="center">
 
-# 🏭 Maiconsoft Factory
+# 🏭 Dev Factory
 
 **Software house autônoma, auto-contida e gerenciável — instalação em uma linha.**
 
 `Debian 13 (Trixie)` · `IA local` · `9 agentes orquestrados` · `rede local via mDNS`
 
-> 🇧🇷 A arte ASCII exibe **Maiconsoft©** (com o símbolo de corporation sobrescrito) e recebe um **degradê vertical** — branco → amarelo → verde → azul, de cima para baixo, nos tons da bandeira brasileira (RGB `#FFFFFF`, `#FFDF00`, `#009C3B`, `#002776`).
+> 🇧🇷 A arte ASCII exibe **DEV-FACTORY** e recebe um **degradê vertical** — branco → amarelo → verde → azul, de cima para baixo, nos tons da bandeira brasileira (RGB `#FFFFFF`, `#FFDF00`, `#009C3B`, `#002776`).
 
 </div>
 
@@ -15,7 +15,7 @@
 ## 🚀 Instalação (comando único)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dev-maicondmenezes/maiconsoft-factory/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dev-maicondmenezes/dev-factory/main/install.sh | bash
 ```
 
 > O comando termina em `| bash` (não `| install`): `install` é um utilitário de cópia do coreutils, não um interpretador. O script é autocontido: garante `git`/`sudo`, cria o usuário, clona este repositório público e delega para `boot.sh`.
@@ -28,12 +28,11 @@ O instalador é **idempotente**: rodá-lo de novo atualiza o clone via `git pull
 
 | Caminho | Finalidade |
 |---|---|
-| `/home/maiconsoft/factory` | raiz da factory (compose, README, configs, scripts) |
-| `/home/maiconsoft/factory/projects` | **todos os projetos de desenvolvimento ficam aqui** |
-| `/etc/maiconsoft` | configurações system-wide (PATH, OpenCode, perfis) |
-| `/usr/share/applications` | atalhos com o prefixo `Maiconsoft ·` |
-| `/etc/profile.d/maiconsoft.sh` | PATH disponível para todos os usuários com sudo |
-| `assets/wallpapers/` | wallpapers claro (JPEG) e escuro (PNG) versionados |
+| `/home/dev-factory/factory` | raiz da factory (compose, README, configs, scripts) |
+| `/home/dev-factory/factory/projects` | **todos os projetos de desenvolvimento ficam aqui** |
+| `/etc/dev-factory` | configurações system-wide (PATH, OpenCode, perfis) |
+| `/usr/share/applications` | atalhos com o prefixo `Dev Factory ·` |
+| `/etc/profile.d/dev-factory.sh` | PATH disponível para todos os usuários com sudo |
 
 > O `install.sh` **não cria** `README.md` nem `docker-compose.yml` — ambos são versionados neste repositório e apenas consumidos pelo instalador.
 
@@ -41,25 +40,9 @@ O instalador é **idempotente**: rodá-lo de novo atualiza o clone via `git pull
 
 ## 👤 Usuário e permissões
 
-- Usuário **`maiconsoft`**, membro dos grupos **`sudo`** e **`docker`** (privilégio root via sudo, auditável).
-- Ferramentas instaladas em `/usr/local/bin`, `/usr/local/go` e `/opt/maiconsoft/bin` → disponíveis para qualquer usuário com sudo.
-- Atalhos em `/usr/share/applications` com `Categories=` e arquivos `.directory`/`.menu`, agrupados em:
-  - Maiconsoft · Desenvolvimento
-  - Maiconsoft · IA e Agentes
-  - Maiconsoft · DevOps e Infra
-  - Maiconsoft · Observabilidade
-  - Maiconsoft · Segurança
-  - Maiconsoft · Conhecimento
-- Para ativar as **pastas** no GNOME 42+: `bash ~/factory/scripts/setup-gnome-folders.sh`
-
-### 🖼️ Wallpapers
-
-As duas imagens versionadas em `assets/wallpapers/` são copiadas na instalação para:
-
-- `~/Pictures/` (pasta padrão de imagens do usuário `maiconsoft`)
-- `~/.local/share/backgrounds/` (local padrão do GNOME para fundos)
-
-A versão **escura** (`maiconsoft_bg_dark.png`) é definida como fundo do `maiconsoft` via `gsettings` (`picture-uri`, `picture-uri-dark` e `picture-options=zoom`). A versão clara fica disponível em `~/Pictures/` para troca manual.
+- Usuário **`dev-factory`**, membro dos grupos **`sudo`** e **`docker`** (privilégio root via sudo, auditável).
+- Ferramentas instaladas em `/usr/local/bin`, `/usr/local/go` e `/opt/dev-factory/bin` → disponíveis para qualquer usuário com sudo.
+- Atalhos em `/usr/share/applications` para ferramentas e serviços da factory.
 
 ---
 
@@ -79,7 +62,7 @@ VS Code, OpenCode CLI + Desktop, Antigravity IDE, Cortex, Go, Node.js, GitHub CL
 | `sec` | Vaultwarden `:8222`, Keycloak `:8080` | loopback |
 | `remote` | Tailscale | mesh |
 
-Todos os serviços ficam em `127.0.0.1`. O **Caddy** é o único exposto na LAN, com `tls internal` e nomes publicados via **Avahi mDNS**: `paperclip.maiconsoft.local`, `chat.maiconsoft.local`, `router.maiconsoft.local`, `langfuse.maiconsoft.local`, `n8n.maiconsoft.local`, `grafana.maiconsoft.local`, `portainer.maiconsoft.local`, `vault.maiconsoft.local`, `sso.maiconsoft.local`, `search.maiconsoft.local`, `qdrant.maiconsoft.local`.
+Todos os serviços ficam em `127.0.0.1`. O **Caddy** é o único exposto na LAN, com `tls internal` e nomes publicados via **Avahi mDNS**: `paperclip.dev-factory.local`, `chat.dev-factory.local`, `router.dev-factory.local`, `langfuse.dev-factory.local`, `n8n.dev-factory.local`, `grafana.dev-factory.local`, `portainer.dev-factory.local`, `vault.dev-factory.local`, `sso.dev-factory.local`, `search.dev-factory.local`, `qdrant.dev-factory.local`.
 
 > ⚠️ O Avahi **não anuncia `127.0.0.1`**. O instalador detecta o IP real da LAN e publica esse endereço no `/etc/avahi/hosts` **e** no `/etc/hosts` local. Se o IP mudar (DHCP), rode novamente `install/05-repo.sh` ou reinicie a máquina para atualizar os registros.
 
@@ -87,13 +70,13 @@ Todos os serviços ficam em `127.0.0.1`. O **Caddy** é o único exposto na LAN,
 
 ### 🧭 Hub web
 
-**http://hub.maiconsoft.local** é uma página estática com um cartão e o ícone oficial de cada ferramenta acessível via web (Paperclip, 9router, Open WebUI, Langfuse, n8n, Ollama, Portainer, Grafana, Prometheus, Loki, Qdrant, SearXNG, Vaultwarden e Keycloak). Ela é servida pelo **próprio Caddy do compose** (montando `assets/hub` em `/srv/hub`), sem container adicional, e também ganha um atalho `Maiconsoft · Hub de Serviços` no menu do Debian.
+**http://hub.dev-factory.local** é uma página estática com um cartão e o ícone oficial de cada ferramenta acessível via web (Paperclip, 9router, Open WebUI, Langfuse, n8n, Ollama, Portainer, Grafana, Prometheus, Loki, Qdrant, SearXNG, Vaultwarden e Keycloak). Ela é servida pelo **próprio Caddy do compose** (montando `assets/hub` em `/srv/hub`), sem container adicional, e também ganha um atalho `Dev Factory · Hub de Serviços` no menu do Debian.
 
 ---
 
 ## 🤖 Equipe Paperclip
 
-A empresa **Maiconsoft Factory** e os 9 agentes são criados via API em `install/07-paperclip.sh` (idempotente), a partir de `config/paperclip/team.json`:
+A empresa **Dev Factory** e os 9 agentes são criados via API em `install/07-paperclip.sh` (idempotente), a partir de `config/paperclip/team.json`:
 
 | Agente | Modelo | Gestor |
 |---|---|---|
@@ -136,7 +119,7 @@ Rode novamente quando quiser: `bash ~/factory/configure.sh`
 |---|---|
 | `lint` | `bash -n`, ShellCheck, JSON, `scripts/validate-config.py`, YAML dos workflows, `docker compose config` em todos os perfis, permissões de execução, comando do one-liner, segredos fora do git e as 4 cores exatas do degradê da bandeira |
 | `links` | Disponibilidade das URLs externas usadas pelo instalador |
-| `integration-debian13` | Instalação real em container `debian:trixie` (modo `MAICONSOFT_CI=1`), com assertivas de usuário/grupos, diretórios, `.env`, atalhos `.desktop`, perfis e consistência da equipe do Paperclip |
+| `integration-debian13` | Instalação real em container `debian:trixie` (modo `DEV_FACTORY_CI=1`), com assertivas de usuário/grupos, diretórios, `.env`, atalhos `.desktop`, perfis e consistência da equipe do Paperclip |
 
 Validação local: `python3 scripts/validate-config.py` e `shellcheck -S warning $(find . -name '*.sh')`.
 
@@ -162,16 +145,15 @@ git pull                                # atualizar a factory
 ```
 install.sh                 bootstrap do one-liner
 boot.sh                    orquestrador
-install/00..08             módulos da instalação (08 = wallpapers)
-assets/wallpapers/         fundos claro/escuro versionados
+install/00..07             módulos da instalação
 assets/hub/                página e ícones do hub web (servida pelo Caddy)
 install/lib/               UI (ASCII/ANSI/emoji) e helpers
 configure.sh               wizard pós-instalação
 config/{paperclip,opencode,caddy,prometheus,searxng}
-scripts/{gh-clone-repos,healthcheck,setup-gnome-folders}.sh
+scripts/{gh-clone-repos,healthcheck}.sh
 docker-compose.yml         stack versionada (perfis)
 ```
 
 ---
 
-**Maiconsoft Factory** — construída para durar, rodar local e evoluir com você. 🚀
+**Dev Factory** — construída para durar, rodar local e evoluir com você. 🚀

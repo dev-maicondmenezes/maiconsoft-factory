@@ -1,73 +1,73 @@
 {
   local_certs
-  email admin@maiconsoft.local
+  email admin@dev-factory.local
 }
 
 # Todos os serviços ficam em 127.0.0.1 no host; o Caddy é a única
-# porta exposta na LAN (80/443) e resolve nomes *.maiconsoft.local via Avahi.
+# porta exposta na LAN (80/443) e resolve nomes *.dev-factory.local via Avahi.
 (proxy) {
   tls internal
   reverse_proxy host.docker.internal:{args[0]}
 }
 
-paperclip.maiconsoft.local, factory.maiconsoft.local {
+paperclip.dev-factory.local, factory.dev-factory.local {
   import proxy 3100
 }
 
-router.maiconsoft.local {
+router.dev-factory.local {
   import proxy 20128
 }
 
-chat.maiconsoft.local {
+chat.dev-factory.local {
   import proxy 3000
 }
 
-langfuse.maiconsoft.local {
+langfuse.dev-factory.local {
   import proxy 3001
 }
 
-n8n.maiconsoft.local {
+n8n.dev-factory.local {
   import proxy 5678
 }
 
-portainer.maiconsoft.local {
+portainer.dev-factory.local {
   import proxy 9000
 }
 
-grafana.maiconsoft.local {
+grafana.dev-factory.local {
   import proxy 3002
 }
 
-vault.maiconsoft.local {
+vault.dev-factory.local {
   import proxy 8222
 }
 
-sso.maiconsoft.local {
+sso.dev-factory.local {
   import proxy 8080
 }
 
-search.maiconsoft.local {
+search.dev-factory.local {
   import proxy 8888
 }
 
-qdrant.maiconsoft.local {
+qdrant.dev-factory.local {
   import proxy 6333
 }
 
-ollama.maiconsoft.local {
+ollama.dev-factory.local {
   import proxy 11434
 }
 
-prometheus.maiconsoft.local {
+prometheus.dev-factory.local {
   import proxy 9090
 }
 
-loki.maiconsoft.local {
+loki.dev-factory.local {
   import proxy 3101
 }
 
 # Hub estático — servido pelo próprio Caddy, sem container adicional.
-hub.maiconsoft.local {
+hub.dev-factory.local {
   tls internal
   root * /srv/hub
   file_server

@@ -1,7 +1,7 @@
 use_default_settings: true
 
 server:
-  secret_key: "maiconsoft-local-secret-change-me"
+  secret_key: "dev-factory-local-secret-change-me"
   port: 8080
   bind_address: "0.0.0.0"
 

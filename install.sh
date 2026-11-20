@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # ============================================================
-# Maiconsoft Factory — bootstrap do comando único
-#   curl -fsSL https://raw.githubusercontent.com/dev-maicondmenezes/maiconsoft-factory/main/install.sh | bash
+# Dev Factory — bootstrap do comando único
+#   curl -fsSL https://raw.githubusercontent.com/dev-maicondmenezes/dev-factory/main/install.sh | bash
 #
 # Este arquivo é autocontido: ele só precisa de bash + curl + sudo.
 # Ele clona o repositório e delega para boot.sh (que vem do git).
 # ============================================================
 set -Eeuo pipefail
 
-REPO_URL="${MAICONSOFT_REPO_URL:-https://github.com/dev-maicondmenezes/maiconsoft-factory.git}"
-FACTORY_USER="maiconsoft"
-FACTORY_HOME="${MAICONSOFT_HOME:-/home/${FACTORY_USER}}"
-FACTORY_DIR="${MAICONSOFT_FACTORY_DIR:-${FACTORY_HOME}/factory}"
+REPO_URL="${DEV_FACTORY_REPO_URL:-https://github.com/dev-maicondmenezes/dev-factory.git}"
+FACTORY_USER="dev-factory"
+FACTORY_HOME="${DEV_FACTORY_HOME:-/home/${FACTORY_USER}}"
+FACTORY_DIR="${DEV_FACTORY_FACTORY_DIR:-${FACTORY_HOME}/factory}"
 
 C="\033[1;36m"; G="\033[1;32m"; Y="\033[1;33m"
 R="\033[1;31m"; B="\033[1m"; D="\033[2m"; Z="\033[0m"
@@ -52,7 +52,7 @@ banner() {
 ART
 )"
   br_gradient_art "$art"
-  printf "\n${D}   Maiconsoft© · Software house autônoma · IA local · orquestração de agentes${Z}\n\n"
+  printf "\n${D}   Dev Factory · Software house autônoma · IA local · orquestração de agentes${Z}\n\n"
 }
 
 # Limpa a tela e o scrollback antes de iniciar (não depende de TERM/clear).
@@ -89,7 +89,7 @@ $SUDO apt-get install -y -qq git ca-certificates curl >/dev/null || die "Falha a
 ok "Bootstrap pronto."
 
 # ------------------------------------------------------------
-# Usuário maiconsoft (grupo sudo + docker)
+# Usuário dev-factory (grupo sudo + docker)
 # ------------------------------------------------------------
 info "Garantindo o usuário '${FACTORY_USER}' com privilégios via grupo sudo..."
 $SUDO groupadd -f sudo
@@ -105,7 +105,7 @@ $SUDO usermod -aG sudo,docker "$FACTORY_USER"
 $SUDO install -d -m 0755 -o "$FACTORY_USER" -g "$FACTORY_USER" "$FACTORY_HOME"
 
 # Senha: usa /dev/tty porque o stdin é o pipe do 'curl | bash'
-if [ -e /dev/tty ] && [ "${MAICONSOFT_CI:-0}" != "1" ]; then
+if [ -e /dev/tty ] && [ "${DEV_FACTORY_CI:-0}" != "1" ]; then
   passwd_state="$($SUDO passwd -S "$FACTORY_USER" 2>/dev/null | awk '{print $2}' || true)"
   if [ "$passwd_state" = "L" ] || [ "$passwd_state" = "NP" ] || [ -z "$passwd_state" ]; then
     printf "${Y}🔐 Defina a senha do usuário '${FACTORY_USER}' (Enter para deixar bloqueada e definir depois): ${Z}"
@@ -131,7 +131,7 @@ if [ ! -d "$FACTORY_DIR/.git" ]; then
   $SUDO git clone --depth 1 "$REPO_URL" "$FACTORY_DIR" || die "Falha ao clonar $REPO_URL"
   ok "Repositório clonado."
 else
-  # O clone é do usuário maiconsoft; sem safe.directory o git recusa operar via sudo.
+  # O clone é do usuário dev-factory; sem safe.directory o git recusa operar via sudo.
   if ! git_factory pull --ff-only >/dev/null 2>&1; then
     warn "Pull rápido falhou — sincronizando com a branch remota..."
     BRANCH="$(git_factory rev-parse --abbrev-ref HEAD 2>/dev/null || true)"

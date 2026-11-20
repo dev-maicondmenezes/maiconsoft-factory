@@ -3,10 +3,10 @@
   "provider": {
     "9router": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "9router (Maiconsoft Factory)",
+      "name": "9router (Dev Factory)",
       "options": {
         "baseURL": "http://localhost:20128/v1",
-        "apiKey": "maiconsoft-local"
+        "apiKey": "dev-factory-local"
       },
       "models": {
         "qwen2.5-coder:32b": { "name": "Qwen 2.5 Coder 32B — Tech Lead" },

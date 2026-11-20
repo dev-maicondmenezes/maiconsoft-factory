@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validações estáticas e de consistência da Maiconsoft Factory.
+"""Validações estáticas e de consistência da Dev Factory.
 
 Uso:
   python3 scripts/validate-config.py            # todas as validações
@@ -51,8 +51,8 @@ def validate_team() -> None:
         check(False, f"team.json é JSON válido ({exc})")
         return
 
-    check(data.get("company", {}).get("name") == "Maiconsoft Factory",
-          "empresa chamada 'Maiconsoft Factory'")
+    check(data.get("company", {}).get("name") == "Dev Factory",
+          "empresa chamada 'Dev Factory'")
     check(isinstance(data.get("company", {}).get("budgetMonthlyCents"), int)
           and data["company"]["budgetMonthlyCents"] > 0,
           "orçamento mensal da empresa é positivo")
@@ -115,11 +115,8 @@ def validate_required_files() -> None:
         "config/opencode/config.json", "config/caddy/Caddyfile",
         "config/prometheus/prometheus.yml", "config/searxng/settings.yml",
         "install/lib/ui.sh", "install/lib/common.sh",
-        "install/08-wallpaper.sh",
-        "assets/wallpapers/maiconsoft_bg_ligth.jpeg",
-        "assets/wallpapers/maiconsoft_bg_dark.png",
         "scripts/healthcheck.sh", "scripts/gh-clone-repos.sh",
-        "scripts/setup-gnome-folders.sh", "scripts/validate-config.py",
+        "scripts/validate-config.py",
         ".github/workflows/ci.yml", ".github/workflows/secret-scan.yml",
     ]
     for rel in required:
@@ -127,26 +124,10 @@ def validate_required_files() -> None:
 
     executables = [
         "install.sh", "boot.sh", "configure.sh", "scripts/healthcheck.sh",
-        "scripts/gh-clone-repos.sh", "scripts/setup-gnome-folders.sh",
-        "scripts/validate-config.py",
+        "scripts/gh-clone-repos.sh", "scripts/validate-config.py",
     ]
     for rel in executables:
         check(bool((ROOT / rel).stat().st_mode & 0o111), f"{rel} é executável")
-
-
-def validate_wallpapers() -> None:
-    section("Wallpapers da Maiconsoft")
-    light = ROOT / "assets/wallpapers/maiconsoft_bg_ligth.jpeg"
-    dark = ROOT / "assets/wallpapers/maiconsoft_bg_dark.png"
-    if light.is_file():
-        check(light.read_bytes()[:2] == b"\xff\xd8", "wallpaper claro é JPEG válido")
-    if dark.is_file():
-        check(dark.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", "wallpaper escuro é PNG válido")
-    script = read("install/08-wallpaper.sh")
-    check("maiconsoft_bg_ligth.jpeg" in script and "maiconsoft_bg_dark.png" in script,
-          "instalador copia as duas imagens")
-    check("picture-uri-dark" in script and "Pictures" in script,
-          "instalador define o fundo escuro via gsettings")
 
 
 def validate_installer_is_not_a_generator() -> None:
@@ -223,12 +204,12 @@ def validate_compose() -> None:
 def validate_dns_consistency() -> None:
     section("Nomes .local (Caddyfile ↔ Avahi)")
     caddy = read("config/caddy/Caddyfile")
-    caddy_hosts = set(re.findall(r"([a-z0-9-]+\.maiconsoft\.local)", caddy))
+    caddy_hosts = set(re.findall(r"([a-z0-9-]+\.dev-factory\.local)", caddy))
     installer = read("install/05-repo.sh")
     arr = re.search(r"^HOSTS=\(([^)]+)\)", installer, re.M)
     short_names = arr.group(1).split() if arr else []
-    avahi_hosts = {f"{h}.maiconsoft.local" for h in short_names}
-    check(bool(caddy_hosts), "Caddyfile define nomes *.maiconsoft.local")
+    avahi_hosts = {f"{h}.dev-factory.local" for h in short_names}
+    check(bool(caddy_hosts), "Caddyfile define nomes *.dev-factory.local")
     check(caddy_hosts == avahi_hosts,
           f"Avahi publica os mesmos nomes do Caddy "
           f"(Caddy={sorted(caddy_hosts)}, Avahi={sorted(avahi_hosts)})")
@@ -249,7 +230,7 @@ def validate_hub() -> None:
     html = read("assets/hub/index.html")
     caddy = read("config/caddy/Caddyfile")
     compose = read("docker-compose.yml")
-    linked = set(re.findall(r"http://([a-z0-9-]+\.maiconsoft\.local)", html))
+    linked = set(re.findall(r"http://([a-z0-9-]+\.dev-factory\.local)", html))
     sem_rota = sorted(h for h in linked if h not in caddy)
     check(bool(linked) and not sem_rota,
           f"todos os links do hub têm rota no Caddy (faltam: {sem_rota or 'nenhum'})")
@@ -266,11 +247,10 @@ def main() -> int:
     parser.add_argument("--team-only", action="store_true")
     args = parser.parse_args()
 
-    print("🧪 Maiconsoft Factory — validações de configuração")
+    print("🧪 Dev Factory — validações de configuração")
     validate_team()
     if not args.team_only:
         validate_required_files()
-        validate_wallpapers()
         validate_installer_is_not_a_generator()
         validate_secrets()
         validate_compose()

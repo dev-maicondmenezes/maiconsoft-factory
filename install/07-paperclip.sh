@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cria a empresa "Maiconsoft Factory" e contrata os 9 agentes via API do Paperclip.
+# Cria a empresa "Dev Factory" e contrata os 9 agentes via API do Paperclip.
 # Idempotente: nunca duplica empresa nem agentes.
 set -Eeuo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -122,7 +122,7 @@ done < <(jq -r '.agents | keys[]' "$TEAM_FILE")
 
 ok "Equipe pronta: ${count} agente(s) criado(s) nesta execução."
 info "Org chart: ${BASE}/api/companies/${COMPANY_ID}/org"
-info "Dashboard: http://paperclip.maiconsoft.local"
+info "Dashboard: http://paperclip.dev-factory.local"
 
 section "Próximos passos (fase guiada)"
 info "Configure OAuth/contas e faça o login dos agentes em ${BASE}."

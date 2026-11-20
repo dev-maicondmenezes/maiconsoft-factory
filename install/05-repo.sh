@@ -66,33 +66,33 @@ fi
 
 HOSTS=(hub paperclip chat router langfuse n8n ollama portainer grafana prometheus loki qdrant search vault sso factory)
 
-cat > /tmp/ms-avahi <<EOF
-# Maiconsoft Factory — gerado por install/05-repo.sh
+cat > /tmp/df-avahi <<EOF
+# Dev Factory — gerado por install/05-repo.sh
 EOF
 for host in "${HOSTS[@]}"; do
-  echo "${LAN_IP} ${host}.maiconsoft.local" >> /tmp/ms-avahi
+  echo "${LAN_IP} ${host}.dev-factory.local" >> /tmp/df-avahi
 done
-$SUDO install -m 0644 /tmp/ms-avahi /etc/avahi/hosts
-rm -f /tmp/ms-avahi
+$SUDO install -m 0644 /tmp/df-avahi /etc/avahi/hosts
+rm -f /tmp/df-avahi
 
 # Resolução imediata no próprio host (mDNS pode não estar ativo na sessão).
 # Não usa 'sed -i': /etc/hosts pode ser um bind mount (ex.: containers/CI).
-$SUDO awk '!/\.maiconsoft\.local/' /etc/hosts > /tmp/ms-hosts
+$SUDO awk '!/\.dev-factory\.local/' /etc/hosts > /tmp/df-hosts
 for host in "${HOSTS[@]}"; do
-  echo "${LAN_IP} ${host}.maiconsoft.local" >> /tmp/ms-hosts
+  echo "${LAN_IP} ${host}.dev-factory.local" >> /tmp/df-hosts
 done
-$SUDO tee /etc/hosts < /tmp/ms-hosts >/dev/null
-rm -f /tmp/ms-hosts
+$SUDO tee /etc/hosts < /tmp/df-hosts >/dev/null
+rm -f /tmp/df-hosts
 
 $SUDO systemctl enable --now avahi-daemon >/dev/null 2>&1 || true
 $SUDO systemctl restart avahi-daemon >/dev/null 2>&1 || true
-ok "Nomes *.maiconsoft.local → ${LAN_IP} (Avahi + /etc/hosts)."
+ok "Nomes *.dev-factory.local → ${LAN_IP} (Avahi + /etc/hosts)."
 
 info "Ajustando firewall (UFW instalado, mas não ativado automaticamente)..."
 if has ufw; then
   $SUDO ufw allow 22/tcp comment 'SSH' >/dev/null 2>&1 || true
-  $SUDO ufw allow 80/tcp comment 'Maiconsoft Caddy HTTP' >/dev/null 2>&1 || true
-  $SUDO ufw allow 443/tcp comment 'Maiconsoft Caddy HTTPS' >/dev/null 2>&1 || true
+  $SUDO ufw allow 80/tcp comment 'Dev Factory Caddy HTTP' >/dev/null 2>&1 || true
+  $SUDO ufw allow 443/tcp comment 'Dev Factory Caddy HTTPS' >/dev/null 2>&1 || true
   $SUDO ufw --force disable >/dev/null 2>&1 || true
   info "Regras prontas. Ative quando quiser com: sudo ufw enable"
 fi

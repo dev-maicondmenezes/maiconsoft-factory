@@ -18,3 +18,8 @@ projects/
 .DS_Store
 .idea/
 .vscode/
+config/generated/
+*.age
+*.token
+secrets.cache.age
+factory.env
