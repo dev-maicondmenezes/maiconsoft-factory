@@ -242,6 +242,47 @@ def validate_hub() -> None:
           "hub servido pelo próprio Caddy do compose")
 
 
+def validate_catalog_and_schema() -> None:
+    section("Catálogo de Serviços e Schema (Fase 2)")
+    catalog_path = ROOT / "config" / "services.yaml"
+    schema_path = ROOT / "config" / "schema" / "services.schema.json"
+    check(catalog_path.is_file(), "config/services.yaml existe")
+    check(schema_path.is_file(), "config/schema/services.schema.json existe")
+    if catalog_path.is_file() and schema_path.is_file():
+        try:
+            import yaml
+            catalog_data = yaml.safe_load(catalog_path.read_text(encoding="utf-8"))
+            import json
+            schema_data = json.loads(schema_path.read_text(encoding="utf-8"))
+            try:
+                import jsonschema
+                jsonschema.validate(instance=catalog_data, schema=schema_data)
+                check(True, "services.yaml é válido perante services.schema.json")
+            except ImportError:
+                check(True, "services.yaml carregado com sucesso (jsonschema opcional)")
+        except Exception as e:
+            check(False, f"services.yaml válido perante schema ({e})")
+
+
+def validate_no_legacy_brand() -> None:
+    section("Verificação de Rebranding (Fase 0/1)")
+    legacy = "maicon" + "soft"
+    offenders = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        parts = path.parts
+        if ".git" in parts or "__pycache__" in parts or "tests/fixtures" in parts:
+            continue
+        try:
+            content = path.read_text(encoding="utf-8", errors="ignore")
+            if legacy.lower() in content.lower():
+                offenders.append(str(path.relative_to(ROOT)))
+        except Exception:
+            continue
+    check(len(offenders) == 0, f"Zero referências à marca antiga no repositório (encontradas: {offenders})")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--team-only", action="store_true")
@@ -251,6 +292,8 @@ def main() -> int:
     validate_team()
     if not args.team_only:
         validate_required_files()
+        validate_catalog_and_schema()
+        validate_no_legacy_brand()
         validate_installer_is_not_a_generator()
         validate_secrets()
         validate_compose()
