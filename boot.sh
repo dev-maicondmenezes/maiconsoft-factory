@@ -16,7 +16,8 @@ print_full_banner() {
 
 STEPS=(
   "01-base.sh|Base APT, git e dependências"
-  "02-user.sh|Usuário dev-factory, diretórios e PATH global"
+  "01.5-wizard.sh|Wizard de branding, hardware e seleção"
+  "02-user.sh|Usuário da factory, diretórios e PATH global"
   "03-tools.sh|Ferramentas system-wide (IDEs, CLI, Docker)"
   "04-desktop.sh|Atalhos agrupados no menu do Debian"
   "05-repo.sh|Repositório, .env e configurações"

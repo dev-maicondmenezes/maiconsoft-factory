@@ -10,11 +10,24 @@ export REPO_NAME="dev-factory"
 # Overrides existem apenas para permitir testes de integração em CI.
 # Em produção nenhuma variável DEV_FACTORY_* é definida e os caminhos são os fixos.
 export REPO_URL="${DEV_FACTORY_REPO_URL:-https://github.com/${REPO_OWNER}/${REPO_NAME}.git}"
-export FACTORY_USER="dev-factory"
+BOOTSTRAP_ENV="/etc/factory-bootstrap.env"
+if [ -f "$BOOTSTRAP_ENV" ]; then
+  # shellcheck source=/dev/null
+  . "$BOOTSTRAP_ENV"
+fi
+
+export FACTORY_NAME="${FACTORY_NAME:-Dev Factory}"
+export FACTORY_SLUG="${FACTORY_SLUG:-dev-factory}"
+export FACTORY_DOMAIN="${FACTORY_DOMAIN:-${FACTORY_SLUG}.local}"
+export FACTORY_USER="${FACTORY_USER:-${FACTORY_SLUG}}"
 export FACTORY_HOME="${DEV_FACTORY_HOME:-/home/${FACTORY_USER}}"
 export FACTORY_DIR="${DEV_FACTORY_FACTORY_DIR:-${FACTORY_HOME}/factory}"
 export PROJECTS_DIR="${DEV_FACTORY_PROJECTS_DIR:-${FACTORY_DIR}/projects}"
-export CONFIG_DIR="${DEV_FACTORY_CONFIG_DIR:-/etc/dev-factory}"
+export CONFIG_DIR="${DEV_FACTORY_CONFIG_DIR:-/etc/${FACTORY_SLUG}}"
+export FACTORY_API_KEY="${FACTORY_API_KEY:-${FACTORY_SLUG}-local}"
+export FACTORY_NETWORK="${FACTORY_NETWORK:-${FACTORY_SLUG}-net}"
+export FACTORY_ADMIN_USER="${FACTORY_ADMIN_USER:-admin}"
+export FACTORY_ADMIN_EMAIL="${FACTORY_ADMIN_EMAIL:-admin@${FACTORY_DOMAIN}}"
 export PROFILES_FILE="${CONFIG_DIR}/profiles"
 export COMPOSE_FILE="${FACTORY_DIR}/docker-compose.yml"
 export ENV_FILE="${FACTORY_DIR}/.env"

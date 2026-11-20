@@ -10,7 +10,7 @@ $SUDO dpkg --configure -a >/dev/null 2>&1 || true
 ESSENCIAL=(
   ca-certificates curl wget gnupg lsb-release apt-transport-https
   git git-lfs jq file openssl unzip zip
-  python3 python3-pip python3-venv build-essential sqlite3
+  python3 python3-pip python3-venv python3-yaml build-essential sqlite3
   xdg-utils desktop-file-utils shared-mime-info
 )
 

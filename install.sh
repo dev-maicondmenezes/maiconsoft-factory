@@ -42,17 +42,16 @@ br_gradient_art() {
 banner() {
   local art
   art="$(cat <<'ART'
-███╗   ███╗ █████╗ ██╗███████╗ ███████╗███╗  ██╗███████╗ ███████╗███████╗ ███████████╗ ©
-████╗ ████║██╔══██╗██║██╔════╝██╔═══██║████╗ ██║██╔════╝██╔═══██║██╔════╝ ════██╔════╝
-██╔████╔██║███████║██║██║     ██║   ██║██╔█████║███████╗██║   ██║█████╗       ██║
-██║╚██╔╝██║██╔══██║██║██║     ██║   ██║██║╚████║╚════██║██║   ██║██╔══╝       ██║
-██║ ╚═╝ ██║██║  ██║██║███████╗╚██████╔╝██║ ╚═██║███████║╚██████╔╝██║          ██║
-╚═╝     ╚═╝╚═╝  ╚═╝╚═╝╚══════╝ ╚═════╝ ╚═╝   ╚═╝╚══════╝ ╚═════╝ ╚═╝          ╚═╝
-
+██████╗  ███████╗ ██╗   ██╗          ███████╗  █████╗   ██████╗ ████████╗  ██████╗  ██████╗  ██╗   ██╗ 
+██╔══██╗ ██╔════╝ ██║   ██║          ██╔════╝ ██╔══██╗ ██╔════╝ ╚══██╔══╝ ██╔═══██╗ ██╔══██╗ ╚██╗ ██╔╝ 
+██║  ██║ █████╗   ██║   ██║ ███████╗ █████╗   ███████║ ██║         ██║    ██║   ██║ ██████╔╝  ╚████╔╝  
+██║  ██║ ██╔══╝   ╚██╗ ██╔╝ ╚══════╝ ██╔══╝   ██╔══██║ ██║         ██║    ██║   ██║ ██╔══██╗   ╚██╔╝   
+██████╔╝ ███████╗  ╚████╔╝           ██║      ██║  ██║ ╚██████╗    ██║    ╚██████╔╝ ██║  ██║    ██║    
+╚═════╝  ╚══════╝   ╚═══╝            ╚═╝      ╚═╝  ╚═╝  ╚═════╝    ╚═╝     ╚═════╝  ╚═╝  ╚═╝    ╚═╝    
 ART
 )"
   br_gradient_art "$art"
-  printf "\n${D}   Dev Factory · Software house autônoma · IA local · orquestração de agentes${Z}\n\n"
+  printf "\n${D}   ${FACTORY_NAME:-Dev Factory} · Software house autônoma · IA local · orquestração de agentes${Z}\n\n"
 }
 
 # Limpa a tela e o scrollback antes de iniciar (não depende de TERM/clear).
@@ -83,13 +82,89 @@ if [ "${ID:-}" != "debian" ]; then
 fi
 ok "Sistema: ${PRETTY_NAME:-Debian}"
 
-info "Instalando dependências mínimas do bootstrap (git, curl, ca-certificates)..."
+info "Instalando dependências mínimas do bootstrap (git, curl, ca-certificates, python3)..."
 $SUDO apt-get update -qq || die "apt-get update falhou."
-$SUDO apt-get install -y -qq git ca-certificates curl >/dev/null || die "Falha ao instalar git/curl."
+$SUDO apt-get install -y -qq git ca-certificates curl python3 >/dev/null || die "Falha ao instalar git/curl/python3."
 ok "Bootstrap pronto."
 
 # ------------------------------------------------------------
-# Usuário dev-factory (grupo sudo + docker)
+# Wizard de branding: nome e slug da factory
+# ------------------------------------------------------------
+slugify_bootstrap() {
+  local input="$1"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c "
+import unicodedata, re, sys
+raw = sys.argv[1] if len(sys.argv) > 1 else ''
+norm = unicodedata.normalize('NFKD', raw).encode('ascii', 'ignore').decode('ascii').lower()
+slug = re.sub(r'[^a-z0-9]+', '-', norm).strip('-')[:31].rstrip('-')
+print(slug if slug else 'dev-factory')
+" "$input"
+  else
+    echo "$input" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed -e 's/^-//' -e 's/-$//' | cut -c1-31 | grep . || echo "dev-factory"
+  fi
+}
+
+DEFAULT_FACTORY_NAME="${DEV_FACTORY_NAME:-Dev Factory}"
+FACTORY_NAME="$DEFAULT_FACTORY_NAME"
+
+if [ -e /dev/tty ] && [ "${DEV_FACTORY_CI:-0}" != "1" ] && [ -r /dev/tty ]; then
+  printf "${Y}🏭 Nome da factory [${DEFAULT_FACTORY_NAME}]: ${Z}"
+  read -r input_name < /dev/tty || true
+  [ -n "${input_name:-}" ] && FACTORY_NAME="$input_name"
+fi
+
+if [ -n "${DEV_FACTORY_SLUG:-}" ]; then
+  FACTORY_SLUG="$DEV_FACTORY_SLUG"
+else
+  FACTORY_SLUG="$(slugify_bootstrap "$FACTORY_NAME")"
+fi
+[ -z "$FACTORY_SLUG" ] && FACTORY_SLUG="dev-factory"
+
+FACTORY_DOMAIN="${FACTORY_SLUG}.local"
+FACTORY_USER="${FACTORY_SLUG}"
+FACTORY_HOME="${DEV_FACTORY_HOME:-/home/${FACTORY_USER}}"
+FACTORY_DIR="${DEV_FACTORY_FACTORY_DIR:-${FACTORY_HOME}/factory}"
+FACTORY_CONFIG_DIR="${DEV_FACTORY_CONFIG_DIR:-/etc/${FACTORY_SLUG}}"
+FACTORY_API_KEY="${FACTORY_SLUG}-local"
+FACTORY_NETWORK="${FACTORY_SLUG}-net"
+FACTORY_ADMIN_USER="admin"
+FACTORY_ADMIN_EMAIL="admin@${FACTORY_DOMAIN}"
+
+if [ -e /dev/tty ] && [ "${DEV_FACTORY_CI:-0}" != "1" ] && [ -r /dev/tty ]; then
+  printf "\n${C}Configuração de Branding:${Z}\n"
+  printf "  Nome:         %s\n" "$FACTORY_NAME"
+  printf "  Slug:         %s\n" "$FACTORY_SLUG"
+  printf "  Domínio:      %s\n" "$FACTORY_DOMAIN"
+  printf "  Usuário:      %s\n" "$FACTORY_USER"
+  printf "  Admin email:  %s\n\n" "$FACTORY_ADMIN_EMAIL"
+  printf "${Y}Confirmar configurações? [S/n] ${Z}"
+  read -r confirm < /dev/tty || confirm="s"
+  if [[ "${confirm:-s}" =~ ^[nN]$ ]]; then
+    die "Instalação cancelada pelo usuário."
+  fi
+fi
+
+BOOTSTRAP_ENV="/etc/factory-bootstrap.env"
+$SUDO install -d -m 0755 /etc
+$SUDO tee "$BOOTSTRAP_ENV" >/dev/null <<EOF
+FACTORY_NAME="${FACTORY_NAME}"
+FACTORY_SLUG="${FACTORY_SLUG}"
+FACTORY_DOMAIN="${FACTORY_DOMAIN}"
+FACTORY_USER="${FACTORY_USER}"
+FACTORY_HOME="${FACTORY_HOME}"
+FACTORY_DIR="${FACTORY_DIR}"
+FACTORY_CONFIG_DIR="${FACTORY_CONFIG_DIR}"
+FACTORY_API_KEY="${FACTORY_API_KEY}"
+FACTORY_NETWORK="${FACTORY_NETWORK}"
+FACTORY_ADMIN_USER="${FACTORY_ADMIN_USER}"
+FACTORY_ADMIN_EMAIL="${FACTORY_ADMIN_EMAIL}"
+EOF
+$SUDO chmod 0600 "$BOOTSTRAP_ENV"
+ok "Configurações de branding gravadas em ${BOOTSTRAP_ENV} (600)."
+
+# ------------------------------------------------------------
+# Usuário da factory (grupo sudo + docker)
 # ------------------------------------------------------------
 info "Garantindo o usuário '${FACTORY_USER}' com privilégios via grupo sudo..."
 $SUDO groupadd -f sudo

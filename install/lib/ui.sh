@@ -78,22 +78,23 @@ br_gradient_art() {
 }
 
 factory_banner() {
-  local art
-  art="$(cat <<'ART'
-██████╗ ███████╗██╗   ██╗    ███████╗ █████╗  ██████╗████████╗ ██████╗ ██████╗ ██╗   ██╗
-██╔══██╗██╔════╝██║   ██║    ██╔════╝██╔══██╗██╔════╝╚══██╔══╝██╔═══██╗██╔══██╗╚██╗ ██╔╝
-██║  ██║█████╗  ██║   ██║    █████╗  ███████║██║        ██║   ██║   ██║██████╔╝ ╚████╔╝ 
-██║  ██║██╔══╝  ╚██╗ ██╔╝    ██╔══╝  ██╔══██║██║        ██║   ██║   ██║██╔══██╗  ╚██╔╝  
-██████╔╝███████╗ ╚████╔╝     ██║     ██║  ██║╚██████╗   ██║   ╚██████╔╝██║  ██║   ██║   
-╚═════╝ ╚══════╝  ╚═══╝      ╚═╝     ╚═╝  ╚═╝ ╚═════╝   ╚═╝    ╚═════╝ ╚═╝  ╚═╝   ╚═╝   
-
+  local factory_name="${FACTORY_NAME:-Dev Factory}"
+  local logo_script
+  logo_script="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../scripts/branding" 2>/dev/null && pwd)/ascii_logo.py"
+  if [ -f "$logo_script" ] && command -v python3 >/dev/null 2>&1; then
+    python3 "$logo_script" "$factory_name"
+  else
+    local art
+    art="$(cat <<'ART'
+██████╗  ███████╗ ██╗   ██╗          ███████╗  █████╗   ██████╗ ████████╗  ██████╗  ██████╗  ██╗   ██╗ 
+██╔══██╗ ██╔════╝ ██║   ██║          ██╔════╝ ██╔══██╗ ██╔════╝ ╚══██╔══╝ ██╔═══██╗ ██╔══██╗ ╚██╗ ██╔╝ 
+██║  ██║ █████╗   ██║   ██║ ███████╗ █████╗   ███████║ ██║         ██║    ██║   ██║ ██████╔╝  ╚████╔╝  
+██║  ██║ ██╔══╝   ╚██╗ ██╔╝ ╚══════╝ ██╔══╝   ██╔══██║ ██║         ██║    ██║   ██║ ██╔══██╗   ╚██╔╝   
+██████╔╝ ███████╗  ╚████╔╝           ██║      ██║  ██║ ╚██████╗    ██║    ╚██████╔╝ ██║  ██║    ██║    
+╚═════╝  ╚══════╝   ╚═══╝            ╚═╝      ╚═╝  ╚═╝  ╚═════╝    ╚═╝     ╚═════╝  ╚═╝  ╚═╝    ╚═╝    
 ART
 )"
-  br_gradient_art "$art"
-  printf "
-${D}    Dev Factory · Software house autônoma  ·  🤖 IA local  ·  🧠 agentes orquestrados${Z}
-"
-  printf "${D}    🏗️  Feita para Debian 13 (Trixie) — gerenciável, auditável, auto-contida${Z}
-
-"
+    br_gradient_art "$art"
+  fi
+  printf "\n${D}   ${factory_name} · Software house autônoma · IA local · orquestração de agentes${Z}\n\n"
 }

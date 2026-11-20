@@ -26,28 +26,28 @@ $SUDO chown -R "${FACTORY_USER}:${FACTORY_USER}" "$FACTORY_HOME"
 ok "Diretórios: ${FACTORY_DIR} e ${PROJECTS_DIR}."
 
 info "Instalando PATH global (disponível para todos os usuários com sudo)..."
-$SUDO tee /etc/profile.d/dev-factory.sh >/dev/null <<'EOF'
-# Dev Factory — PATH system-wide
-export PATH="/usr/local/go/bin:/usr/local/bin:/opt/dev-factory/bin:$HOME/go/bin:$HOME/.opencode/bin:$PATH"
-export GOPATH="${GOPATH:-$HOME/go}"
-export DEV_FACTORY="/home/dev-factory/factory"
-export DEV_FACTORY_PROJECTS="/home/dev-factory/factory/projects"
+$SUDO tee "/etc/profile.d/${FACTORY_SLUG}.sh" >/dev/null <<EOF
+# ${FACTORY_NAME} — PATH system-wide
+export PATH="/usr/local/go/bin:/usr/local/bin:/opt/${FACTORY_SLUG}/bin:\$HOME/go/bin:\$HOME/.opencode/bin:\$PATH"
+export GOPATH="\${GOPATH:-\$HOME/go}"
+export DEV_FACTORY="${FACTORY_DIR}"
+export DEV_FACTORY_PROJECTS="${PROJECTS_DIR}"
 EOF
-$SUDO chmod 0644 /etc/profile.d/dev-factory.sh
-ok "/etc/profile.d/dev-factory.sh instalado."
+$SUDO chmod 0644 "/etc/profile.d/${FACTORY_SLUG}.sh"
+ok "/etc/profile.d/${FACTORY_SLUG}.sh instalado."
 
-info "Criando atalhos de shell (dev-factory)..."
-$SUDO tee -a "/home/${FACTORY_USER}/.bashrc" >/dev/null <<'EOF'
+info "Criando atalhos de shell (${FACTORY_USER})..."
+$SUDO tee -a "/home/${FACTORY_USER}/.bashrc" >/dev/null <<EOF
 
-# >>> dev-factory >>>
-export PATH="/usr/local/go/bin:/usr/local/bin:/opt/dev-factory/bin:$HOME/go/bin:$PATH"
-alias projects='cd "$DEV_FACTORY_PROJECTS" 2>/dev/null || cd /home/dev-factory/factory/projects'
-alias factory='cd /home/dev-factory/factory'
+# >>> ${FACTORY_SLUG} >>>
+export PATH="/usr/local/go/bin:/usr/local/bin:/opt/${FACTORY_SLUG}/bin:\$HOME/go/bin:\$PATH"
+alias projects='cd "\$DEV_FACTORY_PROJECTS" 2>/dev/null || cd ${PROJECTS_DIR}'
+alias factory='cd ${FACTORY_DIR}'
 alias dc='docker compose'
-alias dfup='cd /home/dev-factory/factory && docker compose --profile core up -d'
-alias dfdown='cd /home/dev-factory/factory && docker compose down'
-alias dflogs='cd /home/dev-factory/factory && docker compose logs -f'
-# <<< dev-factory <<<
+alias dfup='cd ${FACTORY_DIR} && docker compose --profile core up -d'
+alias dfdown='cd ${FACTORY_DIR} && docker compose down'
+alias dflogs='cd ${FACTORY_DIR} && docker compose logs -f'
+# <<< ${FACTORY_SLUG} <<<
 EOF
 $SUDO chown "${FACTORY_USER}:${FACTORY_USER}" "/home/${FACTORY_USER}/.bashrc"
 ok "Atalhos de shell configurados."
