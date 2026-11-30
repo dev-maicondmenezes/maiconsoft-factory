@@ -42,6 +42,18 @@ Construir aplicações com IA pelo menor custo possível, utilizando modelos loc
 
 Todos os segredos são gerenciados pelo **Vaultwarden**. Durante o boot, os segredos são sincronizados para um `tmpfs` seguro, garantindo que chaves de API nunca sejam salvas em texto puro no disco ou versionadas no Git.
 
+## 📋 Baseline e preservação
+
+Inventário read-only de repo, runtime, serviços, Hub, installer, branches, configurações e dados; gera relatório e checklist de preservação (sem segredos em texto plano):
+
+```bash
+python3 scripts/baseline-inventory.py --root . \
+  --output docs/baseline/RELATORIO-BASELINE-S00.1.md \
+  --checklist-output docs/baseline/CHECKLIST-PRESERVACAO-S00.1.md
+```
+
+Ver `docs/RUNBOOK-BASELINE-INVENTORY.md`.
+
 ## 📝 Licença
 
 Distribuído sob a licença MIT. Copyright (c) 2026 dev-maicondmenezes.
