@@ -1,0 +1,84 @@
+version: 1
+items:
+  - id: 9router
+    name: "factory/9router"
+    service: 9router
+    fields:
+      - name: api_key
+        generate: password
+        length: 32
+
+  - id: paperclip
+    name: "factory/paperclip"
+    service: paperclip
+    fields:
+      - name: token
+        generate: password
+        length: 32
+
+  - id: postgres
+    name: "factory/postgres"
+    service: postgres
+    fields:
+      - name: password
+        generate: password
+        length: 32
+
+  - id: grafana
+    name: "factory/grafana"
+    service: grafana
+    fields:
+      - name: admin_user
+        from_env: FACTORY_ADMIN_USER
+        default: admin
+      - name: admin_password
+        generate: password
+        length: 24
+
+  - id: n8n
+    name: "factory/n8n"
+    service: n8n
+    fields:
+      - name: encryption_key
+        generate: password
+        length: 32
+
+  - id: langfuse
+    name: "factory/langfuse"
+    service: langfuse
+    fields:
+      - name: nextauth_secret
+        generate: password
+        length: 32
+      - name: salt
+        generate: password
+        length: 32
+      - name: encryption_key
+        generate: password
+        length: 32
+
+  - id: keycloak
+    name: "factory/keycloak"
+    service: keycloak
+    fields:
+      - name: admin_user
+        from_env: FACTORY_ADMIN_USER
+        default: admin
+      - name: admin_password
+        generate: password
+        length: 24
+
+  - id: searxng
+    name: "factory/searxng"
+    service: searxng
+    fields:
+      - name: secret_key
+        generate: password
+        length: 32
+
+  - id: tailscale
+    name: "factory/tailscale"
+    service: tailscale
+    fields:
+      - name: authkey
+        generate: empty

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-# Maiconsoft Factory — configuração guiada pós-instalação
+# Dev Factory — configuração guiada pós-instalação
 # Autentica contas, ativa perfis e clona repositórios do GitHub.
 # ============================================================
 set -Eeuo pipefail
@@ -31,7 +31,7 @@ PROFILE_ITEMS=(
 )
 chosen=""
 if has whiptail && [ -t 0 ]; then
-  chosen="$(whiptail --title "Maiconsoft Factory" --checklist \
+  chosen="$(whiptail --title "Dev Factory" --checklist \
     "Selecione os perfis da stack (espaço = marcar):" 18 80 8 \
     "${PROFILE_ITEMS[@]}" 3>&1 1>&2 2>&3 || true)"
   chosen="$(printf '%s' "$chosen" | tr -d '"')"
@@ -82,7 +82,7 @@ pause
 
 # ------------------------------------------------------------ 4. 9router
 section "4/9 · 9router (provedores de modelos)"
-info "🌐 Abra: http://router.maiconsoft.local  (ou http://localhost:20128)"
+info "🌐 Abra: http://router.dev-factory.local  (ou http://localhost:20128)"
 info "Adicione: Ollama (http://ollama:11434/v1) e as contas Google/Antigravity via OAuth."
 info "Endpoint unificado para todas as ferramentas: http://localhost:20128/v1"
 if ask_yes_no "Já configurei os provedores do 9router"; then ok "9router configurado."; else warn "Configure depois e rode o wizard novamente."; fi
@@ -90,7 +90,7 @@ pause
 
 # ------------------------------------------------------------ 5. OpenCode
 section "5/9 · OpenCode"
-info "🤖 Config em /etc/maiconsoft/opencode-config.json aponta para o 9router."
+info "🤖 Config em /etc/dev-factory/opencode-config.json aponta para o 9router."
 info "Se usar provedores externos: opencode auth login"
 if ask_yes_no "Executar 'opencode auth login' agora"; then
   has opencode && opencode auth login || warn "OpenCode CLI não encontrado."
@@ -98,23 +98,23 @@ fi
 pause
 
 # ------------------------------------------------------------ 6. Paperclip
-section "6/9 · Paperclip — equipe Maiconsoft"
-info "A empresa 'Maiconsoft Factory' e os 9 agentes são criados automaticamente."
+section "6/9 · Paperclip — equipe Dev Factory"
+info "A empresa 'Dev Factory' e os 9 agentes são criados automaticamente."
 if [ -f "${FACTORY_DIR}/install/07-paperclip.sh" ]; then
   bash "${FACTORY_DIR}/install/07-paperclip.sh" || warn "Bootstrap parcial — rode novamente após subir o Paperclip."
 fi
-info "🔐 Faça login/OAuth dos agentes no dashboard: http://paperclip.maiconsoft.local"
+info "🔐 Faça login/OAuth dos agentes no dashboard: http://paperclip.dev-factory.local"
 info "   (GitHub, Google e outros conectores são autorizados pela interface do Paperclip)."
 pause
 
 # ------------------------------------------------------------ 7. Ferramentas web
 section "7/9 · Contas das ferramentas web"
 info "Crie os usuários administradores uma vez:"
-info "  📊 Langfuse   → http://langfuse.maiconsoft.local"
-info "  ⚙️  n8n        → http://n8n.maiconsoft.local"
-info "  💬 Open WebUI → http://chat.maiconsoft.local"
-info "  🔐 Vaultwarden→ http://vault.maiconsoft.local  (token em .env)"
-info "  🪪 Keycloak   → http://sso.maiconsoft.local      (admin em .env)"
+info "  📊 Langfuse   → http://langfuse.dev-factory.local"
+info "  ⚙️  n8n        → http://n8n.dev-factory.local"
+info "  💬 Open WebUI → http://chat.dev-factory.local"
+info "  🔐 Vaultwarden→ http://vault.dev-factory.local  (token em .env)"
+info "  🪪 Keycloak   → http://sso.dev-factory.local      (admin em .env)"
 if ask_yes_no "Já criei esses administradores"; then ok "Contas web conferidas."; else warn "Você pode fazer isso a qualquer momento pelas URLs acima."; fi
 pause
 
@@ -123,11 +123,8 @@ section "8/9 · Clonar repositórios do GitHub"
 bash "${FACTORY_DIR}/scripts/gh-clone-repos.sh" || warn "Clonagem não concluída — rode o script depois."
 pause
 
-# ------------------------------------------------------------ 9. GNOME + healthcheck
+# ------------------------------------------------------------ 9. Healthcheck
 section "9/9 · Finalização"
-if ask_yes_no "Configurar as pastas do Maiconsoft no menu do GNOME"; then
-  bash "${FACTORY_DIR}/scripts/setup-gnome-folders.sh" || warn "Pastas do GNOME não aplicadas nesta sessão."
-fi
 bash "${FACTORY_DIR}/scripts/healthcheck.sh" || true
 
 section "🎉 Tudo pronto!"

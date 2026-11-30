@@ -1,5 +1,5 @@
 # ============================================================
-# Maiconsoft Factory — stack de serviços
+# Dev Factory — stack de serviços
 # Arquivo versionado: NÃO é criado pelo install.sh.
 #
 # Perfis:
@@ -23,7 +23,7 @@ services:
     ports:
       - "127.0.0.1:11434:11434"
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   9router:
     image: ghcr.io/decolua/9router:latest
@@ -36,7 +36,7 @@ services:
       - DATA_DIR=/app/data
     depends_on: [ollama]
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   paperclip:
     image: ghcr.io/paperclipai/paperclip:latest
@@ -47,11 +47,11 @@ services:
       - paperclip-data:/app/data
     environment:
       - OPENAI_API_BASE=http://9router:20128/v1
-      - OPENAI_API_KEY=maiconsoft-local
+      - OPENAI_API_KEY=${FACTORY_API_KEY:-dev-factory-local}
       - PAPERCLIP_TOKEN=${PAPERCLIP_TOKEN:-}
     depends_on: [9router]
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
@@ -61,12 +61,12 @@ services:
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
       - OPENAI_API_BASE_URL=http://9router:20128/v1
-      - OPENAI_API_KEY=maiconsoft-local
+      - OPENAI_API_KEY=${FACTORY_API_KEY:-dev-factory-local}
     volumes:
       - open-webui-data:/app/backend/data
     depends_on: [ollama]
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   langfuse-db:
     image: postgres:16-alpine
@@ -78,7 +78,7 @@ services:
     volumes:
       - langfuse-db-data:/var/lib/postgresql/data
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   langfuse:
     image: ghcr.io/langfuse/langfuse:latest
@@ -94,7 +94,7 @@ services:
       - TELEMETRY_ENABLED=false
     depends_on: [langfuse-db]
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   n8n-db:
     image: postgres:16-alpine
@@ -106,7 +106,7 @@ services:
     volumes:
       - n8n-db-data:/var/lib/postgresql/data
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
@@ -125,7 +125,7 @@ services:
       - n8n-data:/home/node/.n8n
     depends_on: [n8n-db]
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   caddy:
     image: caddy:2-alpine
@@ -143,7 +143,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   # ---------------------------------------------------------- data
   qdrant:
@@ -156,7 +156,7 @@ services:
     volumes:
       - qdrant-data:/qdrant/storage
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   redis:
     image: redis:7-alpine
@@ -167,7 +167,7 @@ services:
     volumes:
       - redis-data:/data
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   # ---------------------------------------------------------- intel
   searxng:
@@ -182,7 +182,7 @@ services:
     environment:
       - SEARXNG_BASE_URL=http://localhost:8888/
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   crawl4ai:
     image: unclecode/crawl4ai:latest
@@ -191,7 +191,7 @@ services:
     ports:
       - "127.0.0.1:11235:11235"
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   # ---------------------------------------------------------- ops
   portainer:
@@ -204,7 +204,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - portainer-data:/data
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:latest
@@ -216,7 +216,7 @@ services:
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   prometheus:
     image: prom/prometheus:latest
@@ -229,7 +229,7 @@ services:
       - prometheus-data:/prometheus
     depends_on: [cadvisor]
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   loki:
     image: grafana/loki:2.9.8
@@ -241,7 +241,7 @@ services:
     volumes:
       - loki-data:/loki
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   grafana:
     image: grafana/grafana:latest
@@ -256,7 +256,7 @@ services:
       - grafana-data:/var/lib/grafana
     depends_on: [prometheus, loki]
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   # ---------------------------------------------------------- sec
   vaultwarden:
@@ -272,7 +272,7 @@ services:
     volumes:
       - vaultwarden-data:/data
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   keycloak:
     image: quay.io/keycloak/keycloak:latest
@@ -289,17 +289,17 @@ services:
     volumes:
       - keycloak-data:/opt/keycloak/data
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
   # ---------------------------------------------------------- remote
   tailscale:
     image: tailscale/tailscale:latest
     container_name: tailscale
     profiles: [remote]
-    hostname: maiconsoft-factory
+    hostname: ${FACTORY_SLUG:-dev-factory}
     environment:
       - TS_AUTHKEY=${TS_AUTHKEY:-}
-      - TS_HOSTNAME=maiconsoft-factory
+      - TS_HOSTNAME=${FACTORY_SLUG:-dev-factory}
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_USERSPACE=false
     volumes:
@@ -309,10 +309,10 @@ services:
       - NET_ADMIN
       - NET_RAW
     restart: unless-stopped
-    networks: [maiconsoft-net]
+    networks: [dev-factory-net]
 
 networks:
-  maiconsoft-net:
+  dev-factory-net:
     driver: bridge
 
 volumes:

@@ -6,19 +6,32 @@ _lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$_lib_dir/ui.sh"
 
 export REPO_OWNER="dev-maicondmenezes"
-export REPO_NAME="maiconsoft-factory"
+export REPO_NAME="dev-factory"
 # Overrides existem apenas para permitir testes de integração em CI.
-# Em produção nenhuma variável MAICONSOFT_* é definida e os caminhos são os fixos.
-export REPO_URL="${MAICONSOFT_REPO_URL:-https://github.com/${REPO_OWNER}/${REPO_NAME}.git}"
-export FACTORY_USER="maiconsoft"
-export FACTORY_HOME="${MAICONSOFT_HOME:-/home/${FACTORY_USER}}"
-export FACTORY_DIR="${MAICONSOFT_FACTORY_DIR:-${FACTORY_HOME}/factory}"
-export PROJECTS_DIR="${MAICONSOFT_PROJECTS_DIR:-${FACTORY_DIR}/projects}"
-export CONFIG_DIR="${MAICONSOFT_CONFIG_DIR:-/etc/maiconsoft}"
+# Em produção nenhuma variável DEV_FACTORY_* é definida e os caminhos são os fixos.
+export REPO_URL="${DEV_FACTORY_REPO_URL:-https://github.com/${REPO_OWNER}/${REPO_NAME}.git}"
+BOOTSTRAP_ENV="/etc/factory-bootstrap.env"
+if [ -f "$BOOTSTRAP_ENV" ]; then
+  # shellcheck source=/dev/null
+  . "$BOOTSTRAP_ENV"
+fi
+
+export FACTORY_NAME="${FACTORY_NAME:-Dev Factory}"
+export FACTORY_SLUG="${FACTORY_SLUG:-dev-factory}"
+export FACTORY_DOMAIN="${FACTORY_DOMAIN:-${FACTORY_SLUG}.local}"
+export FACTORY_USER="${FACTORY_USER:-${FACTORY_SLUG}}"
+export FACTORY_HOME="${DEV_FACTORY_HOME:-/home/${FACTORY_USER}}"
+export FACTORY_DIR="${DEV_FACTORY_FACTORY_DIR:-${FACTORY_HOME}/factory}"
+export PROJECTS_DIR="${DEV_FACTORY_PROJECTS_DIR:-${FACTORY_DIR}/projects}"
+export CONFIG_DIR="${DEV_FACTORY_CONFIG_DIR:-/etc/${FACTORY_SLUG}}"
+export FACTORY_API_KEY="${FACTORY_API_KEY:-${FACTORY_SLUG}-local}"
+export FACTORY_NETWORK="${FACTORY_NETWORK:-${FACTORY_SLUG}-net}"
+export FACTORY_ADMIN_USER="${FACTORY_ADMIN_USER:-admin}"
+export FACTORY_ADMIN_EMAIL="${FACTORY_ADMIN_EMAIL:-admin@${FACTORY_DOMAIN}}"
 export PROFILES_FILE="${CONFIG_DIR}/profiles"
 export COMPOSE_FILE="${FACTORY_DIR}/docker-compose.yml"
 export ENV_FILE="${FACTORY_DIR}/.env"
-export CI="${MAICONSOFT_CI:-0}"
+export CI="${DEV_FACTORY_CI:-0}"
 
 if [ "$EUID" -eq 0 ]; then
   SUDO=""

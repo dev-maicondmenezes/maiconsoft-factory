@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dev Factory Services Catalog Schema",
+  "type": "object",
+  "required": ["version", "classes", "bundles", "resources"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "classes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label", "description", "preselect"],
+        "properties": {
+          "label": { "type": "string" },
+          "description": { "type": "string" },
+          "preselect": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "bundles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "resources"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "resources": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "preselect": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "essential", "name", "description", "cost"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["service", "host", "model", "desktop"]
+          },
+          "essential": { "type": "boolean" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "profiles": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "hosts": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "port": { "type": "integer" },
+          "healthcheck": { "type": "string" },
+          "secrets": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "cost": {
+            "type": "object",
+            "required": ["ram_idle_mb", "ram_peak_mb", "disk_mb", "cpu_cores", "gpu", "source"],
+            "properties": {
+              "ram_idle_mb": { "type": "number" },
+              "ram_peak_mb": { "type": "number" },
+              "disk_mb": { "type": "number" },
+              "cpu_cores": { "type": "number" },
+              "gpu": { "type": "boolean" },
+              "vram_mb": { "type": "number" },
+              "source": {
+                "type": "string",
+                "enum": ["measured", "estimated", "documented"]
+              }
+            }
+          },
+          "icon": { "type": "string" },
+          "hub": { "type": "boolean" },
+          "shortcut": { "type": "boolean" },
+          "category": { "type": "string" },
+          "comment": { "type": "string" },
+          "exec": { "type": "string" }
+        }
+      }
+    }
+  }
+}

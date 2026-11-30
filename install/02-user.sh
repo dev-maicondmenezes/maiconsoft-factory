@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usuário maiconsoft, diretórios e variáveis de ambiente globais.
+# Usuário dev-factory, diretórios e variáveis de ambiente globais.
 set -Eeuo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/lib/common.sh"
@@ -10,7 +10,7 @@ $SUDO groupadd -f docker
 id -u "$FACTORY_USER" >/dev/null 2>&1 || die "Usuário ${FACTORY_USER} não existe (install.sh deveria tê-lo criado)."
 $SUDO usermod -aG sudo,docker "$FACTORY_USER"
 
-# Se o usuário que executou o installer for diferente do maiconsoft,
+# Se o usuário que executou o installer for diferente do dev-factory,
 # dá a ele acesso ao docker também (para 'docker compose' funcionar na sessão).
 CURRENT_USER="${SUDO_USER:-${USER:-}}"
 if [ -n "${CURRENT_USER:-}" ] && [ "$CURRENT_USER" != "root" ] && [ "$CURRENT_USER" != "$FACTORY_USER" ]; then
@@ -26,28 +26,28 @@ $SUDO chown -R "${FACTORY_USER}:${FACTORY_USER}" "$FACTORY_HOME"
 ok "Diretórios: ${FACTORY_DIR} e ${PROJECTS_DIR}."
 
 info "Instalando PATH global (disponível para todos os usuários com sudo)..."
-$SUDO tee /etc/profile.d/maiconsoft.sh >/dev/null <<'EOF'
-# Maiconsoft Factory — PATH system-wide
-export PATH="/usr/local/go/bin:/usr/local/bin:/opt/maiconsoft/bin:$HOME/go/bin:$HOME/.opencode/bin:$PATH"
-export GOPATH="${GOPATH:-$HOME/go}"
-export MAICONSOFT_FACTORY="/home/maiconsoft/factory"
-export MAICONSOFT_PROJECTS="/home/maiconsoft/factory/projects"
+$SUDO tee "/etc/profile.d/${FACTORY_SLUG}.sh" >/dev/null <<EOF
+# ${FACTORY_NAME} — PATH system-wide
+export PATH="/usr/local/go/bin:/usr/local/bin:/opt/${FACTORY_SLUG}/bin:\$HOME/go/bin:\$HOME/.opencode/bin:\$PATH"
+export GOPATH="\${GOPATH:-\$HOME/go}"
+export DEV_FACTORY="${FACTORY_DIR}"
+export DEV_FACTORY_PROJECTS="${PROJECTS_DIR}"
 EOF
-$SUDO chmod 0644 /etc/profile.d/maiconsoft.sh
-ok "/etc/profile.d/maiconsoft.sh instalado."
+$SUDO chmod 0644 "/etc/profile.d/${FACTORY_SLUG}.sh"
+ok "/etc/profile.d/${FACTORY_SLUG}.sh instalado."
 
-info "Criando atalhos de shell (maiconsoft)..."
-$SUDO tee -a "/home/${FACTORY_USER}/.bashrc" >/dev/null <<'EOF'
+info "Criando atalhos de shell (${FACTORY_USER})..."
+$SUDO tee -a "/home/${FACTORY_USER}/.bashrc" >/dev/null <<EOF
 
-# >>> maiconsoft factory >>>
-export PATH="/usr/local/go/bin:/usr/local/bin:/opt/maiconsoft/bin:$HOME/go/bin:$PATH"
-alias projects='cd "$MAICONSOFT_PROJECTS" 2>/dev/null || cd /home/maiconsoft/factory/projects'
-alias factory='cd /home/maiconsoft/factory'
+# >>> ${FACTORY_SLUG} >>>
+export PATH="/usr/local/go/bin:/usr/local/bin:/opt/${FACTORY_SLUG}/bin:\$HOME/go/bin:\$PATH"
+alias projects='cd "\$DEV_FACTORY_PROJECTS" 2>/dev/null || cd ${PROJECTS_DIR}'
+alias factory='cd ${FACTORY_DIR}'
 alias dc='docker compose'
-alias msup='cd /home/maiconsoft/factory && docker compose --profile core up -d'
-alias msdown='cd /home/maiconsoft/factory && docker compose down'
-alias mslogs='cd /home/maiconsoft/factory && docker compose logs -f'
-# <<< maiconsoft factory <<<
+alias dfup='cd ${FACTORY_DIR} && docker compose --profile core up -d'
+alias dfdown='cd ${FACTORY_DIR} && docker compose down'
+alias dflogs='cd ${FACTORY_DIR} && docker compose logs -f'
+# <<< ${FACTORY_SLUG} <<<
 EOF
 $SUDO chown "${FACTORY_USER}:${FACTORY_USER}" "/home/${FACTORY_USER}/.bashrc"
 ok "Atalhos de shell configurados."

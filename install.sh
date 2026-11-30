@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # ============================================================
-# Maiconsoft Factory — bootstrap do comando único
-#   curl -fsSL https://raw.githubusercontent.com/dev-maicondmenezes/maiconsoft-factory/main/install.sh | bash
+# Dev Factory — bootstrap do comando único
+#   curl -fsSL https://raw.githubusercontent.com/dev-maicondmenezes/dev-factory/main/install.sh | bash
 #
 # Este arquivo é autocontido: ele só precisa de bash + curl + sudo.
 # Ele clona o repositório e delega para boot.sh (que vem do git).
 # ============================================================
 set -Eeuo pipefail
 
-REPO_URL="${MAICONSOFT_REPO_URL:-https://github.com/dev-maicondmenezes/maiconsoft-factory.git}"
-FACTORY_USER="maiconsoft"
-FACTORY_HOME="${MAICONSOFT_HOME:-/home/${FACTORY_USER}}"
-FACTORY_DIR="${MAICONSOFT_FACTORY_DIR:-${FACTORY_HOME}/factory}"
+REPO_URL="${DEV_FACTORY_REPO_URL:-https://github.com/dev-maicondmenezes/dev-factory.git}"
+FACTORY_USER="dev-factory"
+FACTORY_HOME="${DEV_FACTORY_HOME:-/home/${FACTORY_USER}}"
+FACTORY_DIR="${DEV_FACTORY_FACTORY_DIR:-${FACTORY_HOME}/factory}"
 
 C="\033[1;36m"; G="\033[1;32m"; Y="\033[1;33m"
 R="\033[1;31m"; B="\033[1m"; D="\033[2m"; Z="\033[0m"
@@ -42,17 +42,16 @@ br_gradient_art() {
 banner() {
   local art
   art="$(cat <<'ART'
-███╗   ███╗ █████╗ ██╗███████╗ ███████╗███╗  ██╗███████╗ ███████╗███████╗ ███████████╗ ©
-████╗ ████║██╔══██╗██║██╔════╝██╔═══██║████╗ ██║██╔════╝██╔═══██║██╔════╝ ════██╔════╝
-██╔████╔██║███████║██║██║     ██║   ██║██╔█████║███████╗██║   ██║█████╗       ██║
-██║╚██╔╝██║██╔══██║██║██║     ██║   ██║██║╚████║╚════██║██║   ██║██╔══╝       ██║
-██║ ╚═╝ ██║██║  ██║██║███████╗╚██████╔╝██║ ╚═██║███████║╚██████╔╝██║          ██║
-╚═╝     ╚═╝╚═╝  ╚═╝╚═╝╚══════╝ ╚═════╝ ╚═╝   ╚═╝╚══════╝ ╚═════╝ ╚═╝          ╚═╝
-
+██████╗  ███████╗ ██╗   ██╗          ███████╗  █████╗   ██████╗ ████████╗  ██████╗  ██████╗  ██╗   ██╗ 
+██╔══██╗ ██╔════╝ ██║   ██║          ██╔════╝ ██╔══██╗ ██╔════╝ ╚══██╔══╝ ██╔═══██╗ ██╔══██╗ ╚██╗ ██╔╝ 
+██║  ██║ █████╗   ██║   ██║ ███████╗ █████╗   ███████║ ██║         ██║    ██║   ██║ ██████╔╝  ╚████╔╝  
+██║  ██║ ██╔══╝   ╚██╗ ██╔╝ ╚══════╝ ██╔══╝   ██╔══██║ ██║         ██║    ██║   ██║ ██╔══██╗   ╚██╔╝   
+██████╔╝ ███████╗  ╚████╔╝           ██║      ██║  ██║ ╚██████╗    ██║    ╚██████╔╝ ██║  ██║    ██║    
+╚═════╝  ╚══════╝   ╚═══╝            ╚═╝      ╚═╝  ╚═╝  ╚═════╝    ╚═╝     ╚═════╝  ╚═╝  ╚═╝    ╚═╝    
 ART
 )"
   br_gradient_art "$art"
-  printf "\n${D}   Maiconsoft© · Software house autônoma · IA local · orquestração de agentes${Z}\n\n"
+  printf "\n${D}   ${FACTORY_NAME:-Dev Factory} · Software house autônoma · IA local · orquestração de agentes${Z}\n\n"
 }
 
 # Limpa a tela e o scrollback antes de iniciar (não depende de TERM/clear).
@@ -83,13 +82,89 @@ if [ "${ID:-}" != "debian" ]; then
 fi
 ok "Sistema: ${PRETTY_NAME:-Debian}"
 
-info "Instalando dependências mínimas do bootstrap (git, curl, ca-certificates)..."
+info "Instalando dependências mínimas do bootstrap (git, curl, ca-certificates, python3)..."
 $SUDO apt-get update -qq || die "apt-get update falhou."
-$SUDO apt-get install -y -qq git ca-certificates curl >/dev/null || die "Falha ao instalar git/curl."
+$SUDO apt-get install -y -qq git ca-certificates curl python3 >/dev/null || die "Falha ao instalar git/curl/python3."
 ok "Bootstrap pronto."
 
 # ------------------------------------------------------------
-# Usuário maiconsoft (grupo sudo + docker)
+# Wizard de branding: nome e slug da factory
+# ------------------------------------------------------------
+slugify_bootstrap() {
+  local input="$1"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c "
+import unicodedata, re, sys
+raw = sys.argv[1] if len(sys.argv) > 1 else ''
+norm = unicodedata.normalize('NFKD', raw).encode('ascii', 'ignore').decode('ascii').lower()
+slug = re.sub(r'[^a-z0-9]+', '-', norm).strip('-')[:31].rstrip('-')
+print(slug if slug else 'dev-factory')
+" "$input"
+  else
+    echo "$input" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed -e 's/^-//' -e 's/-$//' | cut -c1-31 | grep . || echo "dev-factory"
+  fi
+}
+
+DEFAULT_FACTORY_NAME="${DEV_FACTORY_NAME:-Dev Factory}"
+FACTORY_NAME="$DEFAULT_FACTORY_NAME"
+
+if [ -e /dev/tty ] && [ "${DEV_FACTORY_CI:-0}" != "1" ] && [ -r /dev/tty ]; then
+  printf "${Y}🏭 Nome da factory [${DEFAULT_FACTORY_NAME}]: ${Z}"
+  read -r input_name < /dev/tty || true
+  [ -n "${input_name:-}" ] && FACTORY_NAME="$input_name"
+fi
+
+if [ -n "${DEV_FACTORY_SLUG:-}" ]; then
+  FACTORY_SLUG="$DEV_FACTORY_SLUG"
+else
+  FACTORY_SLUG="$(slugify_bootstrap "$FACTORY_NAME")"
+fi
+[ -z "$FACTORY_SLUG" ] && FACTORY_SLUG="dev-factory"
+
+FACTORY_DOMAIN="${FACTORY_SLUG}.local"
+FACTORY_USER="${FACTORY_SLUG}"
+FACTORY_HOME="${DEV_FACTORY_HOME:-/home/${FACTORY_USER}}"
+FACTORY_DIR="${DEV_FACTORY_FACTORY_DIR:-${FACTORY_HOME}/factory}"
+FACTORY_CONFIG_DIR="${DEV_FACTORY_CONFIG_DIR:-/etc/${FACTORY_SLUG}}"
+FACTORY_API_KEY="${FACTORY_SLUG}-local"
+FACTORY_NETWORK="${FACTORY_SLUG}-net"
+FACTORY_ADMIN_USER="admin"
+FACTORY_ADMIN_EMAIL="admin@${FACTORY_DOMAIN}"
+
+if [ -e /dev/tty ] && [ "${DEV_FACTORY_CI:-0}" != "1" ] && [ -r /dev/tty ]; then
+  printf "\n${C}Configuração de Branding:${Z}\n"
+  printf "  Nome:         %s\n" "$FACTORY_NAME"
+  printf "  Slug:         %s\n" "$FACTORY_SLUG"
+  printf "  Domínio:      %s\n" "$FACTORY_DOMAIN"
+  printf "  Usuário:      %s\n" "$FACTORY_USER"
+  printf "  Admin email:  %s\n\n" "$FACTORY_ADMIN_EMAIL"
+  printf "${Y}Confirmar configurações? [S/n] ${Z}"
+  read -r confirm < /dev/tty || confirm="s"
+  if [[ "${confirm:-s}" =~ ^[nN]$ ]]; then
+    die "Instalação cancelada pelo usuário."
+  fi
+fi
+
+BOOTSTRAP_ENV="/etc/factory-bootstrap.env"
+$SUDO install -d -m 0755 /etc
+$SUDO tee "$BOOTSTRAP_ENV" >/dev/null <<EOF
+FACTORY_NAME="${FACTORY_NAME}"
+FACTORY_SLUG="${FACTORY_SLUG}"
+FACTORY_DOMAIN="${FACTORY_DOMAIN}"
+FACTORY_USER="${FACTORY_USER}"
+FACTORY_HOME="${FACTORY_HOME}"
+FACTORY_DIR="${FACTORY_DIR}"
+FACTORY_CONFIG_DIR="${FACTORY_CONFIG_DIR}"
+FACTORY_API_KEY="${FACTORY_API_KEY}"
+FACTORY_NETWORK="${FACTORY_NETWORK}"
+FACTORY_ADMIN_USER="${FACTORY_ADMIN_USER}"
+FACTORY_ADMIN_EMAIL="${FACTORY_ADMIN_EMAIL}"
+EOF
+$SUDO chmod 0600 "$BOOTSTRAP_ENV"
+ok "Configurações de branding gravadas em ${BOOTSTRAP_ENV} (600)."
+
+# ------------------------------------------------------------
+# Usuário da factory (grupo sudo + docker)
 # ------------------------------------------------------------
 info "Garantindo o usuário '${FACTORY_USER}' com privilégios via grupo sudo..."
 $SUDO groupadd -f sudo
@@ -105,7 +180,7 @@ $SUDO usermod -aG sudo,docker "$FACTORY_USER"
 $SUDO install -d -m 0755 -o "$FACTORY_USER" -g "$FACTORY_USER" "$FACTORY_HOME"
 
 # Senha: usa /dev/tty porque o stdin é o pipe do 'curl | bash'
-if [ -e /dev/tty ] && [ "${MAICONSOFT_CI:-0}" != "1" ]; then
+if [ -e /dev/tty ] && [ "${DEV_FACTORY_CI:-0}" != "1" ]; then
   passwd_state="$($SUDO passwd -S "$FACTORY_USER" 2>/dev/null | awk '{print $2}' || true)"
   if [ "$passwd_state" = "L" ] || [ "$passwd_state" = "NP" ] || [ -z "$passwd_state" ]; then
     printf "${Y}🔐 Defina a senha do usuário '${FACTORY_USER}' (Enter para deixar bloqueada e definir depois): ${Z}"
@@ -131,7 +206,7 @@ if [ ! -d "$FACTORY_DIR/.git" ]; then
   $SUDO git clone --depth 1 "$REPO_URL" "$FACTORY_DIR" || die "Falha ao clonar $REPO_URL"
   ok "Repositório clonado."
 else
-  # O clone é do usuário maiconsoft; sem safe.directory o git recusa operar via sudo.
+  # O clone é do usuário dev-factory; sem safe.directory o git recusa operar via sudo.
   if ! git_factory pull --ff-only >/dev/null 2>&1; then
     warn "Pull rápido falhou — sincronizando com a branch remota..."
     BRANCH="$(git_factory rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
